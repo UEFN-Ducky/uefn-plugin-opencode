@@ -12,6 +12,17 @@ def test_candidates_fall_back_to_baseline(oc):
     assert c("Linux", "x86_64") == ["cli-linux-x64", "cli-linux-x64-baseline"]
 
 
+def test_darwin_builds_per_chip_without_exe(oc, monkeypatch):
+    """macOS: Apple Silicon gets the arm64 build, Intel x64 then the no-AVX2 baseline; all pinned."""
+    inst = oc("opencode_install")
+    assert inst.candidates("Darwin", "x86_64") == ["cli-darwin-x64", "cli-darwin-x64-baseline"]
+    for name in inst.candidates("Darwin", "arm64") + inst.candidates("Darwin", "x86_64"):
+        assert inst._INTEGRITY[name].startswith("sha512-")
+    monkeypatch.setattr(inst.os, "name", "posix")
+    assert inst.exe_name() == "opencode"
+    assert inst.hidden_run_kwargs() == {}
+
+
 def test_verify_checks_the_pinned_sha512(oc, tmp_path):
     inst = oc("opencode_install")
     f = tmp_path / "pkg.tgz"
