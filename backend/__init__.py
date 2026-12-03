@@ -33,7 +33,10 @@ def _model_infos() -> list[Any]:
     """Picker rows from the disk cache the running server last wrote (no process, no HTTP)."""
     from dataclasses import fields
 
-    from backend.agent.model_fetch import ModelInfo
+    try:
+        from backend.plugin_api import ModelInfo
+    except ImportError:  # app older than backend.plugin_api
+        from backend.agent.model_fetch import ModelInfo
 
     from .opencode_adapter import cached_models
 

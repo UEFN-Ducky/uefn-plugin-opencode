@@ -15,9 +15,18 @@ import time
 from pathlib import Path
 from typing import Any
 
-from backend.agent.coding_agents import base as _base
-from backend.agent.coding_agents.base import CodingAgentCapabilities, CodingAgentInfo, CodingAgentLaunchResult
-from backend.agent.coding_agents.settings_helpers import coding_agent_cfg
+try:
+    from backend.plugin_api import base as _base
+except ImportError:  # app older than backend.plugin_api
+    from backend.agent.coding_agents import base as _base
+try:
+    from backend.plugin_api import CodingAgentCapabilities, CodingAgentInfo, CodingAgentLaunchResult
+except ImportError:  # app older than backend.plugin_api
+    from backend.agent.coding_agents.base import CodingAgentCapabilities, CodingAgentInfo, CodingAgentLaunchResult
+try:
+    from backend.plugin_api import coding_agent_cfg
+except ImportError:  # app older than backend.plugin_api
+    from backend.agent.coding_agents.settings_helpers import coding_agent_cfg
 
 from . import opencode_install as install
 from .opencode_auth import DATA_ENV, model_rows, note_key_limit, server_env
@@ -83,7 +92,10 @@ def session_dir(cwd: str) -> str:
 
 def approval_mode(conv_id: str) -> str:
     try:
-        from backend.tools.panel.permission_prompt import permission_mode
+        try:
+            from backend.plugin_api import permission_mode
+        except ImportError:  # app older than backend.plugin_api
+            from backend.tools.panel.permission_prompt import permission_mode
 
         return permission_mode(conv_id)
     except Exception:
@@ -94,7 +106,10 @@ def decide_permission(request: dict[str, Any], conv_id: str, cwd: str) -> tuple[
     """("once"|"reject", message) from Ducky's approval card for one OpenCode request."""
     tool, tool_input = permission_card(request, cwd)
     try:
-        from backend.tools.panel.permission_prompt import decide
+        try:
+            from backend.plugin_api import decide
+        except ImportError:  # app older than backend.plugin_api
+            from backend.tools.panel.permission_prompt import decide
 
         out = decide(tool, tool_input, conv_id=conv_id, project_root=cwd)
     except Exception as exc:  # noqa: BLE001 - no card means no approval

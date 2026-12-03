@@ -30,7 +30,10 @@ KEY_ENV = {
 def picked_key(secret: str) -> tuple[str, str]:
     """(account id, key) of the provider's picked key account; falls back to the plain saved key."""
     try:
-        from backend.agent import accounts
+        try:
+            from backend.plugin_api import accounts
+        except ImportError:  # app older than backend.plugin_api
+            from backend.agent import accounts
 
         acc = accounts.pick_account(secret)
         key = (accounts.account_key(secret, acc) or "").strip()
@@ -39,7 +42,10 @@ def picked_key(secret: str) -> tuple[str, str]:
     except Exception:
         pass
     try:
-        from backend.agent.secrets import get_key
+        try:
+            from backend.plugin_api import get_key
+        except ImportError:  # app older than backend.plugin_api
+            from backend.agent.secrets import get_key
 
         return "default", (get_key(secret) or "").strip()
     except Exception:
@@ -200,7 +206,10 @@ def note_key_limit(model: str, *texts: Any) -> str:
     if not (acc and key):
         return ""
     try:
-        from backend.agent.accounts import mark_exhausted
+        try:
+            from backend.plugin_api import mark_exhausted
+        except ImportError:  # app older than backend.plugin_api
+            from backend.agent.accounts import mark_exhausted
 
         mark_exhausted(secret, acc)
     except Exception:

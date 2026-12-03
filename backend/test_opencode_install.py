@@ -64,7 +64,10 @@ def test_install_unpacks_verified_binary_and_rejects_tampering(oc, tmp_path, mon
 
 def test_resolve_order_override_then_owned_then_path(oc, tmp_path, monkeypatch):
     inst = oc("opencode_install")
-    from backend.agent.coding_agents import base
+    try:
+        from backend.plugin_api import base
+    except ImportError:  # app older than backend.plugin_api
+        from backend.agent.coding_agents import base
 
     monkeypatch.setattr(inst, "tools_root", lambda: tmp_path)
     monkeypatch.setattr(base, "which_cli", lambda name, override="": override and "OVERRIDE")

@@ -47,7 +47,10 @@ def exe_name() -> str:
 
 
 def tools_root() -> Path:
-    from frontend.settings import default_app_data_dir
+    try:
+        from backend.plugin_api import default_app_data_dir
+    except ImportError:  # app older than backend.plugin_api
+        from frontend.settings import default_app_data_dir
 
     return default_app_data_dir() / "coding_agents" / "opencode"
 
@@ -85,7 +88,10 @@ def is_v2(version: str) -> bool:
 
 def resolve_bin(override: str = "") -> str:
     """The person's override, else Ducky's own copy, else an OpenCode 2 on PATH."""
-    from backend.agent.coding_agents.base import which_cli
+    try:
+        from backend.plugin_api import which_cli
+    except ImportError:  # app older than backend.plugin_api
+        from backend.agent.coding_agents.base import which_cli
 
     if (override or "").strip():
         return which_cli("opencode", override)
